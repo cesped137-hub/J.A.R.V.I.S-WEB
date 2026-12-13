@@ -18,7 +18,7 @@ def chat():
     url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key={API_KEY}"
     payload = {"contents": [{"parts": [{"text": f"Eres Jarvis, asistente de Cesar, gasfiter en Quillota, Chile. Responde corto y practico. Usuario: {msg}"}]}]}
     try:
-        r = requests.post(url, json=payload, timeout=30)
+        r = requests.post(url, json=payload, timeout=110)
         j = r.json()
         texto = j["candidates"][0]["content"]["parts"][0]["text"]
         return jsonify({"reply": texto, "texto": texto})
