@@ -12,9 +12,9 @@ def home():
 @app.route("/chat", methods=["POST"])
 def chat():
     data = request.get_json() or {}
-    msg = data.get("message") or data.get("prompt") or ""
+    msg = data.get("mensaje") or data.get("message") or data.get("prompt") or ""
     if not msg:
-        return jsonify({"reply": "Dime algo"})
+        return jsonify({"reply": texto, "texto": texto})
     url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key={API_KEY}"
     payload = {"contents": [{"parts": [{"text": f"Eres Jarvis, asistente de Cesar, gasfiter en Quillota, Chile. Responde corto y practico. Usuario: {msg}"}]}]}
     try:
