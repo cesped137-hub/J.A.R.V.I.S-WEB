@@ -19,7 +19,7 @@ def chat():
     if not msg:
         return jsonify({"reply": "Dime algo", "texto": "Dime algo"})
     try:
-        url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key={API_KEY}"
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key={API_KEY}"
         payload = {"contents": [{"parts": [{"text": f"Eres Jarvis, asistente de un gasfiter en Quillota, Chile. Responde claro y con precios en CLP. Pregunta: {msg}"}]}]}
         r = requests.post(url, json=payload, timeout=110)
         j = r.json()
