@@ -21,10 +21,10 @@ def chat():
         r = requests.post(url, json=payload, timeout=110)
         j = r.json()
         data = r.json()
-if "candidates" not in data or not data["candidates"]:
-    texto = f"Gemini bloqueó / sin respuesta: {str(data)[:600]}"
-else:
-    texto = data["candidates"][0]["content"]["parts"][0]["text"]
+    if "candidates" not in data or not data["candidates"]:
+        texto = f"Gemini bloqueó / sin respuesta: {str(data)[:600]}"
+    else:
+        texto = data["candidates"][0]["content"]["parts"][0]["text"]
         return jsonify({"reply": texto, "texto": texto})
     except Exception as e:
         return jsonify({"reply": f"Error Gemini: {str(e)[:200]}", "texto": f"Error Gemini: {str(e)[:200]}"})
