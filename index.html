@@ -1,48 +1,42 @@
 <!DOCTYPE html><html><head><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>JARVIS PRO</title><style>body{font-family:sans-serif;background:#0f0f0f;color:white;padding:15px}
 #chat{height:60vh;overflow:auto;background:#1a1a1a;padding:10px;border-radius:10px}
-input{width:75%;padding:12px;border-radius:10px}button{padding:12px;background:#00d4ff;border:none;border-radius:10px}</style>
+input{width:75%;padding:12px;border-radius:10px}button{padding:12px;background:#00d4ff;border:none;border-radius:10px;cursor:pointer}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 </head><body>
 <h2>🤖 JARVIS PRO - Control Total</h2>
 <div id="chat"></div><br>
 <input id="msg" placeholder="Ej: Jarvis, hazme un presupuesto...">
-<button onclick="enviar()">Enviar</button>
+<button onclick="enviar()">Enviar</button><br><br>
+<button onclick="descargarPDF()" style="width:100%;padding:12px;background:#1e7a34;color:white;border:none;border-radius:10px;font-weight:bold;cursor:pointer;">📄 Descargar PDF del Presupuesto</button>
 <script>
+let ultimoTexto = "";
 async function enviar(){
- let m=document.getElementById('msg').value;
- document.getElementById('chat').innerHTML+=`<p><b>Tu:</b> ${m}</p>`;
- let r=await fetch('/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mensaje:m})});
- let d=await r.json();
- let extra = d.link ? `<br><a href="${d.link}" style="color:#00d4ff">DESCARGAR PDF</a>` : '';
- document.getElementById('chat').innerHTML+=`<p><b>Jarvis:</b> ${d.texto||'Listo'} ${extra}</p>`;
- document.getElementById('msg').value='';
+  let m=document.getElementById('msg').value;
+  document.getElementById('chat').innerHTML+=`<p><b>Tu:</b> ${m}</p>`;
+  let r=await fetch('/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:m})});
+  let d=await r.json();
+  let extra = d.link ? `<br><a href="${d.link}" style="color:#00d4ff">DESCARGAR PDF</a>` : '';
+  ultimoTexto = d.texto || 'Listo';
+  document.getElementById('chat').innerHTML+=`<p><b>Jarvis:</b> ${d.texto||'Listo'} ${extra}</p>`;
+  document.getElementById('msg').value='';
+  // Si pediste PDF por chat, lo baja solo
+  if(m.toLowerCase().includes('pdf')){
+    descargarPDF();
+  }
 }
-</script></body></html>
-<button onclick="descargarPDF()" style="width:100%; padding:12px; background:#1e7a34; color:white; border:none; border-radius:10px; font-weight:bold; margin-top:10px; cursor:pointer;">📄 Descargar PDF del Presupuesto</button>
-
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script>
 function descargarPDF(){
   const { jsPDF } = window.jspdf;
   const doc = new jsPDF();
-  let texto = document.getElementById('chat') ? document.getElementById('chat').innerText : document.body.innerText;
-  // Toma solo la última respuesta larga
-  let partes = texto.split('Jarvis:');
-  let ultimo = partes[partes.length-1] || texto;
-  ultimo = ultimo.replace(/\*\*/g, '').replace(/###/g, '').replace(/#/g, '');
-
-  doc.setFontSize(18);
-  doc.text("PRESUPUESTO - GASFITERIA", 20, 20);
-  doc.setFontSize(11);
-  doc.text("Quillota, Chile - Jarvis", 20, 30);
+  let limpio = ultimoTexto.replace(/\*\*/g,'').replace(/#/g,'');
+  if(!limpio) limpio = document.getElementById('chat').innerText;
+  doc.setFontSize(18); doc.text("PRESUPUESTO - GASFITERIA", 20, 20);
+  doc.setFontSize(11); doc.text("Quillota, Chile - Jarvis", 20, 30);
   doc.text("Fecha: " + new Date().toLocaleDateString('es-CL'), 20, 38);
-
-  let lineas = doc.splitTextToSize(ultimo, 170);
-  doc.setFontSize(12);
-  doc.text(lineas, 20, 50);
-
-  doc.setFontSize(10);
-  doc.text("Gracias por preferirnos - Garantia incluida", 20, 280);
+  let lineas = doc.splitTextToSize(limpio, 170);
+  doc.setFontSize(12); doc.text(lineas, 20, 50);
+  doc.setFontSize(10); doc.text("Gracias por preferirnos - Garantia incluida", 20, 280);
   doc.save("Presupuesto-Quillota.pdf");
 }
-</script>
+</script></body></html>
