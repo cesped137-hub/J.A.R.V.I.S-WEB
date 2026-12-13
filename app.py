@@ -15,7 +15,7 @@ def index():
 @app.route("/chat", methods=["POST"])
 def chat():
     data = request.get_json(silent=True) or {}
-    msg = data.get("message", "") or data.get("msg", "") or ""
+    msg = data.get("message", "") or data.get("msg", "") or data.get("prompt", "") or data.get("texto", "") or data.get("text", "") or data.get("input", "") or data.get("mensaje", "") or (list(data.values())[0] if data else "")
     if not msg:
         return jsonify({"reply": "Dime algo", "texto": "Dime algo"})
     try:
