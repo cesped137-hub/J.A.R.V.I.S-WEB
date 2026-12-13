@@ -1,0 +1,20 @@
+<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JARVIS PRO</title><style>body{font-family:sans-serif;background:#0f0f0f;color:white;padding:15px}
+#chat{height:60vh;overflow:auto;background:#1a1a1a;padding:10px;border-radius:10px}
+input{width:75%;padding:12px;border-radius:10px}button{padding:12px;background:#00d4ff;border:none;border-radius:10px}</style>
+</head><body>
+<h2>🤖 JARVIS PRO - Control Total</h2>
+<div id="chat"></div><br>
+<input id="msg" placeholder="Ej: Jarvis, hazme un presupuesto...">
+<button onclick="enviar()">Enviar</button>
+<script>
+async function enviar(){
+ let m=document.getElementById('msg').value;
+ document.getElementById('chat').innerHTML+=`<p><b>Tu:</b> ${m}</p>`;
+ let r=await fetch('/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mensaje:m})});
+ let d=await r.json();
+ let extra = d.link ? `<br><a href="${d.link}" style="color:#00d4ff">DESCARGAR PDF</a>` : '';
+ document.getElementById('chat').innerHTML+=`<p><b>Jarvis:</b> ${d.texto||'Listo'} ${extra}</p>`;
+ document.getElementById('msg').value='';
+}
+</script></body></html>
