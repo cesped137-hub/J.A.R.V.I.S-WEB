@@ -17,7 +17,11 @@ def chat():
     data = request.get_json(silent=True) or {}
     msg = data.get("message", "") or data.get("msg", "") or data.get("prompt", "") or data.get("texto", "") or data.get("text", "") or data.get("input", "") or data.get("mensaje", "") or (list(data.values())[0] if data else "")
     if not msg:
-        return jsonify({"reply": "Dime algo", "texto": "Dime algo"})
+                ultimo_presupuesto["texto"] = texto
+        # Si pide PDF, le decimos al front que lo descargue
+        if "pdf" in msg.lower():
+            texto = "[PDF]" + ultimo_presupuesto["texto"]
+            return jsonify({"reply": texto, "texto": texto})
     try:
         url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key={API_KEY}"
         payload = {"contents": [{"parts": [{"text": f"Eres Jarvis, asistente de un gasfiter en Quillota, Chile. Responde claro y con precios en CLP. Pregunta: {msg}"}]}]}
