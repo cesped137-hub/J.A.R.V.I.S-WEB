@@ -7,7 +7,10 @@ API_KEY = os.environ.get("GEMINI_API_KEY", "")
 
 @app.route("/")
 def index():
-    return send_from_directory("static", "index.html")
+    try:
+        return send_from_directory(".", "index.html")
+    except:
+        return send_from_directory("static", "index.html")
 
 @app.route("/chat", methods=["POST"])
 def chat():
