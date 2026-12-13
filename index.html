@@ -18,3 +18,31 @@ async function enviar(){
  document.getElementById('msg').value='';
 }
 </script></body></html>
+<button onclick="descargarPDF()" style="width:100%; padding:12px; background:#1e7a34; color:white; border:none; border-radius:10px; font-weight:bold; margin-top:10px; cursor:pointer;">📄 Descargar PDF del Presupuesto</button>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+function descargarPDF(){
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF();
+  let texto = document.getElementById('chat') ? document.getElementById('chat').innerText : document.body.innerText;
+  // Toma solo la última respuesta larga
+  let partes = texto.split('Jarvis:');
+  let ultimo = partes[partes.length-1] || texto;
+  ultimo = ultimo.replace(/\*\*/g, '').replace(/###/g, '').replace(/#/g, '');
+
+  doc.setFontSize(18);
+  doc.text("PRESUPUESTO - GASFITERIA", 20, 20);
+  doc.setFontSize(11);
+  doc.text("Quillota, Chile - Jarvis", 20, 30);
+  doc.text("Fecha: " + new Date().toLocaleDateString('es-CL'), 20, 38);
+
+  let lineas = doc.splitTextToSize(ultimo, 170);
+  doc.setFontSize(12);
+  doc.text(lineas, 20, 50);
+
+  doc.setFontSize(10);
+  doc.text("Gracias por preferirnos - Garantia incluida", 20, 280);
+  doc.save("Presupuesto-Quillota.pdf");
+}
+</script>
